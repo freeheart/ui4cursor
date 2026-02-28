@@ -1,0 +1,32 @@
+---
+description: 排版与间距规范 - 打造专业级视觉节奏
+alwaysApply: false
+globs: ["**/*.tsx", "**/*.jsx", "**/*.vue", "**/*.css", "**/*.scss"]
+---
+
+# 排版与间距规范
+
+## 字体选择
+
+- **避免**：Inter、Roboto、Arial、系统默认无衬线堆砌
+- **推荐**：选择有性格的字体组合，例如：
+  - 标题：Playfair Display、Fraunces、Clash Display、Satoshi
+  - 正文：Source Serif、Lora、IBM Plex Sans、Geist
+  - 等宽：JetBrains Mono、Fira Code、IBM Plex Mono
+
+## 字体比例
+
+- 使用模块化比例（如 1.25、1.333、1.5）建立字号阶梯
+- 示例：12 / 14 / 16 / 20 / 24 / 32 / 40 / 48
+- 行高：正文 1.5–1.7，标题 1.2–1.4
+
+## 间距系统
+
+- 采用 4px 或 8px 基准的间距系统
+- 保持一致性：同一层级的元素使用相同间距
+- 容器内边距通常为 24px、32px、48px 等
+
+## 响应式断点
+
+- 移动优先，断点语义化：sm(640)、md(768)、lg(1024)、xl(1280)、2xl(1536)
+- 字号和间距在断点间平滑过渡，而非突变

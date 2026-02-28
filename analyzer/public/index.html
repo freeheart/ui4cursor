@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ui4cursor 风格分析器</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'IBM Plex Sans', 'Geist', system-ui, sans-serif;
+      margin: 0;
+      min-height: 100vh;
+      background: #0f172a;
+      color: #e2e8f0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+    .subtitle {
+      color: #94a3b8;
+      font-size: 0.875rem;
+      margin-bottom: 2rem;
+    }
+    .drop-zone {
+      width: 100%;
+      max-width: 480px;
+      border: 2px dashed #475569;
+      border-radius: 12px;
+      padding: 2rem;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+      margin-bottom: 1rem;
+    }
+    .drop-zone:hover, .drop-zone.dragover {
+      border-color: #0ea5e9;
+      background: rgba(14, 165, 233, 0.08);
+    }
+    .drop-zone input { display: none; }
+    .drop-zone .icon { font-size: 2rem; margin-bottom: 0.5rem; }
+    .drop-zone .hint { color: #94a3b8; font-size: 0.875rem; }
+    .input-row {
+      display: flex;
+      gap: 0.5rem;
+      width: 100%;
+      max-width: 480px;
+      margin-bottom: 1rem;
+    }
+    .input-row input {
+      flex: 1;
+      padding: 0.75rem 1rem;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      background: #1e293b;
+      color: #e2e8f0;
+      font-size: 0.875rem;
+    }
+    .input-row input::placeholder { color: #64748b; }
+    .btn {
+      padding: 0.75rem 1.25rem;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    .btn:hover { opacity: 0.9; }
+    .btn-primary {
+      background: #0ea5e9;
+      color: white;
+    }
+    .btn-secondary {
+      background: #334155;
+      color: #e2e8f0;
+    }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .result {
+      width: 100%;
+      max-width: 560px;
+      margin-top: 1.5rem;
+      padding: 1rem;
+      background: #1e293b;
+      border-radius: 12px;
+      border: 1px solid #334155;
+      display: none;
+    }
+    .result.visible { display: block; }
+    .result pre {
+      margin: 0;
+      font-size: 0.75rem;
+      overflow-x: auto;
+      max-height: 240px;
+      overflow-y: auto;
+    }
+    .result-actions {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: 1rem;
+      flex-wrap: wrap;
+    }
+    .save-row {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+      margin-top: 0.75rem;
+    }
+    .save-row input {
+      flex: 1;
+      padding: 0.5rem 0.75rem;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      background: #0f172a;
+      color: #e2e8f0;
+      font-size: 0.8125rem;
+    }
+    .status {
+      margin-top: 1rem;
+      font-size: 0.8125rem;
+      color: #94a3b8;
+    }
+    .status.error { color: #f87171; }
+    .status.success { color: #34d399; }
+  </style>
+</head>
+<body>
+  <h1>ui4cursor 风格分析器</h1>
+  <p class="subtitle">拖拽或粘贴官方主页 URL，分析其风格并生成 ui4cursor.json</p>
+
+  <div class="drop-zone" id="dropZone">
+    <div class="icon">🔗</div>
+    <div>将 URL 拖拽到此处，或在上方输入框粘贴</div>
+    <div class="hint">支持企业官网、品牌主页等</div>
+  </div>
+
+  <div class="input-row">
+    <input type="url" id="urlField" placeholder="https://www.apple.com 或 https://stripe.com">
+    <button class="btn btn-primary" id="analyzeBtn">分析</button>
+  </div>
+
+  <div class="result" id="result">
+    <pre id="configPreview"></pre>
+    <div class="result-actions">
+      <button class="btn btn-primary" id="downloadBtn">下载 ui4cursor.json</button>
+      <button class="btn btn-secondary" id="copyBtn">复制到剪贴板</button>
+    </div>
+    <div class="save-row">
+      <input type="text" id="savePath" placeholder="保存到项目目录，如 src/landing 或 modules/corporate">
+      <button class="btn btn-secondary" id="saveBtn">保存到项目</button>
+    </div>
+    <div class="status" id="status"></div>
+  </div>
+
+  <script>
+    const dropZone = document.getElementById('dropZone');
+    const urlInput = document.getElementById('urlInput');
+    const urlField = document.getElementById('urlField');
+    const analyzeBtn = document.getElementById('analyzeBtn');
+    const result = document.getElementById('result');
+    const configPreview = document.getElementById('configPreview');
+    const downloadBtn = document.getElementById('downloadBtn');
+    const copyBtn = document.getElementById('copyBtn');
+    const savePath = document.getElementById('savePath');
+    const saveBtn = document.getElementById('saveBtn');
+    const status = document.getElementById('status');
+
+    let lastConfig = null;
+
+    function setStatus(msg, type = '') {
+      status.textContent = msg;
+      status.className = 'status' + (type ? ' ' + type : '');
+    }
+
+    dropZone.addEventListener('click', () => urlField.focus());
+    dropZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropZone.classList.add('dragover');
+    });
+    dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+    dropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropZone.classList.remove('dragover');
+      const text = e.dataTransfer.getData('text/plain') || e.dataTransfer.getData('text/uri-list');
+      if (text && (text.startsWith('http') || text.includes('.'))) {
+        urlField.value = text.trim();
+      }
+    });
+
+    urlField.addEventListener('paste', (e) => {
+      setTimeout(() => {
+        const v = urlField.value.trim();
+        if (v && (v.startsWith('http') || v.includes('.'))) {
+          urlField.value = v.startsWith('http') ? v : 'https://' + v;
+        }
+      }, 10);
+    });
+
+    async function analyze() {
+      const url = urlField.value.trim();
+      if (!url) {
+        setStatus('请输入或粘贴 URL', 'error');
+        return;
+      }
+      analyzeBtn.disabled = true;
+      setStatus('正在分析页面风格，请稍候…');
+      result.classList.remove('visible');
+
+      try {
+        const res = await fetch('/api/analyze', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message || data.error || '分析失败');
+
+        lastConfig = data.config;
+        configPreview.textContent = JSON.stringify(data.config, null, 2);
+        result.classList.add('visible');
+        setStatus('分析完成', 'success');
+      } catch (err) {
+        setStatus('分析失败: ' + err.message, 'error');
+      } finally {
+        analyzeBtn.disabled = false;
+      }
+    }
+
+    analyzeBtn.addEventListener('click', analyze);
+    urlField.addEventListener('keydown', (e) => e.key === 'Enter' && analyze());
+
+    downloadBtn.addEventListener('click', () => {
+      if (!lastConfig) return;
+      const blob = new Blob([JSON.stringify(lastConfig, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'ui4cursor.json';
+      a.click();
+      URL.revokeObjectURL(a.href);
+      setStatus('已下载 ui4cursor.json', 'success');
+    });
+
+    copyBtn.addEventListener('click', async () => {
+      if (!lastConfig) return;
+      await navigator.clipboard.writeText(JSON.stringify(lastConfig, null, 2));
+      setStatus('已复制到剪贴板', 'success');
+    });
+
+    saveBtn.addEventListener('click', async () => {
+      const path = savePath.value.trim();
+      if (!path || !lastConfig) {
+        setStatus('请填写保存目录并先完成分析', 'error');
+        return;
+      }
+      try {
+        const res = await fetch('/api/save', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ path, config: lastConfig }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message || data.error || '保存失败');
+        setStatus('已保存到 ' + data.savedTo, 'success');
+      } catch (err) {
+        setStatus('保存失败: ' + err.message, 'error');
+      }
+    });
+  </script>
+</body>
+</html>

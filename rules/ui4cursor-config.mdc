@@ -1,0 +1,27 @@
+---
+description: 项目级 UI 配置 - 当存在 ui4cursor.json 时，生成界面必须严格遵循其指定的风格
+alwaysApply: false
+globs: ["**/*.tsx", "**/*.jsx", "**/*.vue", "**/*.css", "**/*.scss", "**/ui4cursor.json"]
+---
+
+# ui4cursor.json 项目配置
+
+## 优先级
+
+在生成或修改 UI 相关代码时，**首先检查项目根目录是否存在 `ui4cursor.json`**。
+
+若存在，**必须严格遵循**其中配置的风格、色彩、字体等偏好，优先于默认设计建议。
+
+## 读取流程
+
+1. 查找 `ui4cursor.json` 或 `.ui4cursor.json`，按以下优先级：
+   - **当前编辑文件所在目录**（如 `src/landing/ui4cursor.json` 影响 landing 模块）
+   - **父级目录**（向上查找）
+   - **项目根目录**
+2. 同一模块内，**最近层级的配置优先**（如 `src/landing/ui4cursor.json` 覆盖根目录配置）
+3. 解析 `style`、`colors`、`typography`、`preferences` 等字段
+4. 若配置与通用最佳实践冲突，**以项目配置为准**
+
+## 配置未指定时
+
+若某字段未在 ui4cursor.json 中指定，则回退到 ui4cursor 插件的默认设计原则（避免 AI Slop、专业排版等）。

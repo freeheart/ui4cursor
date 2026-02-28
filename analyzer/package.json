@@ -1,0 +1,20 @@
+{
+  "name": "ui4cursor-analyzer",
+  "version": "0.1.0",
+  "description": "分析官方主页风格，生成 ui4cursor.json 配置",
+  "type": "module",
+  "bin": {
+    "ui4cursor-analyzer": "./src/cli.js"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "analyze": "node src/server.js"
+  },
+  "keywords": ["ui4cursor", "design", "analyzer"],
+  "license": "MIT",
+  "author": "Jinzhu.Zhang 张金柱（网名：freeheart1977）星光",
+  "dependencies": {
+    "express": "^4.18.2",
+    "puppeteer": "^21.6.1"
+  }
+}

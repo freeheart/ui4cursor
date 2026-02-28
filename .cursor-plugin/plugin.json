@@ -1,0 +1,25 @@
+{
+  "name": "ui4cursor",
+  "version": "0.1.0",
+  "description": "行业顶级界面设计插件 - 帮助 Cursor 生成卓越的 UI/UX，避免通用 AI 审美，打造独特且专业的界面",
+  "author": {
+    "name": "Jinzhu.Zhang 张金柱",
+    "email": "freeheart1977@outlook.com"
+  },
+  "license": "MIT",
+  "keywords": [
+    "ui",
+    "ux",
+    "design",
+    "interface",
+    "frontend",
+    "aesthetics",
+    "design-system",
+    "typography",
+    "color",
+    "accessibility"
+  ],
+  "homepage": "https://github.com/freeheart1977/ui4cursor",
+  "repository": "https://github.com/freeheart1977/ui4cursor",
+  "logo": "assets/logo.svg"
+}

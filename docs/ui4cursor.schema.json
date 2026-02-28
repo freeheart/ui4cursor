@@ -1,0 +1,92 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/freeheart1977/ui4cursor/ui4cursor.schema.json",
+  "title": "ui4cursor 项目配置",
+  "description": "项目级 UI 风格配置，供 Cursor 生成界面时遵循",
+  "type": "object",
+  "properties": {
+    "style": {
+      "type": "string",
+      "description": "主风格预设",
+      "enum": [
+        "professional",
+        "minimal",
+        "creative",
+        "editorial",
+        "brutalist",
+        "luxury",
+        "startup",
+        "custom"
+      ],
+      "default": "professional"
+    },
+    "styleDescription": {
+      "type": "string",
+      "description": "风格补充描述，当 style 为 custom 时尤其重要"
+    },
+    "colors": {
+      "type": "object",
+      "description": "色彩配置",
+      "properties": {
+        "primary": { "type": "string", "description": "主色 hex，如 #0f766e" },
+        "accent": { "type": "string", "description": "辅色/强调色 hex" },
+        "neutral": {
+          "type": "string",
+          "enum": ["warm", "cool", "neutral"],
+          "description": "中性灰调性"
+        },
+        "background": { "type": "string", "description": "背景色倾向，如 #fafaf9" }
+      }
+    },
+    "typography": {
+      "type": "object",
+      "description": "排版配置",
+      "properties": {
+        "heading": { "type": "string", "description": "标题字体，如 'Clash Display, sans-serif'" },
+        "body": { "type": "string", "description": "正文字体" },
+        "mono": { "type": "string", "description": "等宽字体" }
+      }
+    },
+    "preferences": {
+      "type": "object",
+      "description": "偏好设置",
+      "properties": {
+        "darkMode": {
+          "type": "string",
+          "enum": ["light", "dark", "system", "both"],
+          "description": "深色模式策略"
+        },
+        "borderRadius": {
+          "type": "string",
+          "enum": ["sharp", "rounded", "pill", "mixed"],
+          "description": "圆角风格"
+        },
+        "density": {
+          "type": "string",
+          "enum": ["compact", "comfortable", "spacious"],
+          "description": "界面密度"
+        },
+        "animation": {
+          "type": "string",
+          "enum": ["minimal", "moderate", "rich", "none"],
+          "description": "动效程度"
+        }
+      }
+    },
+    "avoid": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "明确禁止的设计元素",
+      "examples": [["inter", "roboto", "purple-gradient", "pure-white-bg"]]
+    },
+    "framework": {
+      "type": "string",
+      "enum": ["react", "vue", "svelte", "vanilla", "angular"],
+      "description": "目标前端框架"
+    },
+    "extend": {
+      "type": "object",
+      "description": "扩展配置，可存放自定义 token"
+    }
+  }
+}
