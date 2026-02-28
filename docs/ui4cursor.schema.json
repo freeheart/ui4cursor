@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "https://github.com/freeheart1977/ui4cursor/ui4cursor.schema.json",
+  "$id": "https://github.com/freeheart/ui4cursor/ui4cursor.schema.json",
   "title": "ui4cursor 项目配置",
   "description": "项目级 UI 风格配置，供 Cursor 生成界面时遵循",
   "type": "object",

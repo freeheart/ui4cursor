@@ -12,7 +12,7 @@
 
 1. 确保已将 ui4cursor 仓库推送到 GitHub
 2. 在 Cursor 的插件面板中，选择 **Add from URL** 或 **Install from GitHub**
-3. 输入仓库 URL，例如：`https://github.com/freeheart1977/ui4cursor`
+3. 输入仓库 URL，例如：`https://github.com/freeheart/ui4cursor`
 
 ## 方式三：从本地路径安装
 
